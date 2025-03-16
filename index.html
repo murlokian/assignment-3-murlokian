@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>World's Most Moderately Difficult Game</title>
+<style>
+    nav {
+        position: fixed;
+        top: 0;
+        width: 100%;
+        text-align: center;
+        background-color: aliceblue;
+    }
+    body {
+        margin: 50px;
+        text-align: center;
+        background-color: burlywood
+    }
+    article {
+        background-color: white;
+        text-align: left;
+        margin: 10px;
+        padding-left: 75px;
+    }
+    canvas {
+        border:1px solid #d3d3d3;
+        background-color: #f1f1f1;
+    }
+</style>
+</head>
+
+<header>
+    <nav>
+        <a href="../contact-asgn2/index.html">Home</a> ♥
+        <a href="../contact-asgn2/about.html">About Me!</a> ♥ 
+        <a href="../contact-asgn2/contact.html">Contact Me!</a> ♥
+        <a href="../contact-asgn2/oliver.html">My Dog!</a> 
+    </nav>
+</header>
+
+<body onload="startGame()">
+    <article>
+        <h1> World's Most Moderately Difficult Game </h1>
+        <p> ABOUT: </p>
+    </article>
+
+<script>
+var myGamePiece;
+
+function startGame() {
+    myGameArea.start();
+    myGamePiece = new component(30, 30, "red", 10, 120);
+    myObstacle  = new component(10, 200, "black", 300, 120);  // FIX ME -- NOT SHOWING OBSTACLE
+}
+
+var myGameArea = {
+    canvas : document.createElement("canvas"),
+    start : function() {
+        this.canvas.width = 1280;
+        this.canvas.height = 720;
+        this.context = this.canvas.getContext("2d");    
+        document.body.insertBefore(this.canvas, document.body.childNodes[0]);
+        this.interval = setInterval(updateGameArea, 20);
+        this.frameNo = 0;  
+        
+        window.addEventListener('keydown', function (e) {  // DIAGONAL SW/SE
+            e.preventDefault();
+            myGameArea.keys = (myGameArea.keys || []);
+            myGameArea.keys[e.keyCode] = (e.type == "keydown");
+        })
+        window.addEventListener('keyup', function (e) {    // DIAGONAL NW/NE
+            myGameArea.keys[e.keyCode] = (e.type == "keydown");            
+        })
+    }, 
+    clear : function() {
+        this.context.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    },
+    stop : function() {
+        clearInterval(this.interval);
+    }
+}
+
+function component(width, height, color, x, y) {
+    this.gamearea = myGameArea;
+    this.width = width; this.height = height;
+    this.speedX = 0;    this.speedY = 0;    
+    this.x = x;         this.y = y;    
+    this.update = function() {
+        ctx = myGameArea.context;
+        ctx.fillStyle = color;
+        ctx.fillRect(this.x, this.y, this.width, this.height);
+    }
+    this.crashWith = function(otherobj) {
+        var myleft = this.x;
+        var myright = this.x + (this.width);
+        var mytop = this.y;
+        var mybottom = this.y + (this.height);
+        var otherleft = otherobj.x;
+        var otherright = otherobj.x + (otherobj.width);
+        var othertop = otherobj.y;
+        var otherbottom = otherobj.y + (otherobj.height);
+        var crash = true;
+        if ((mybottom < othertop) || (mytop > otherbottom) || (myright < otherleft) || (myleft > otherright)) {
+            crash = false;
+        }
+        return crash;
+    }
+    this.newPos = function() {
+        this.x += this.speedX;
+        this.y += this.speedY;        
+    }    
+}
+
+function updateGameArea() {
+    if (myGamePiece.crashWith(myObstacle)) {
+        myGameArea.stop();
+    } else {
+    myGameArea.clear();
+    myGamePiece.speedX = 0;
+    myGamePiece.speedY = 0;  
+    // SUPPORTS ARROW KEYS & WASD
+    if ((myGameArea.keys && myGameArea.keys[37]) || myGameArea.keys && myGameArea.keys[65] ) {myGamePiece.speedX = -5; } // left
+    if ((myGameArea.keys && myGameArea.keys[39]) || myGameArea.keys && myGameArea.keys[68]) {myGamePiece.speedX = 5; } // right
+    if ((myGameArea.keys && myGameArea.keys[38]) || myGameArea.keys && myGameArea.keys[87]) {myGamePiece.speedY = -5; } // down
+    if ((myGameArea.keys && myGameArea.keys[40]) || myGameArea.keys && myGameArea.keys[83]) {myGamePiece.speedY = 5; } // up
+    myGamePiece.newPos();    
+    myGamePiece.update();
+    }
+}
+</script>
+</body>
+
+</html>
