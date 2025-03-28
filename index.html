@@ -2,12 +2,18 @@
      GitHub: https://github.com/murlokian 
 -->
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>World's Most Moderately Difficult Game</title>
+
     <link rel="stylesheet" href="stylePage.css">
+    <!-- TAB ICON FROM FAVICON.IO ( https://favicon.io/emoji-favicons/alien-monster )-->
+    <link rel="apple-touch-icon" sizes="180x180" href="ASSETS/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="ASSETS/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="ASSETS/favicon-16x16.png">
+    <link rel="manifest" href="ASSETS/site.webmanifest">
 </head>
 
 <header>
@@ -25,61 +31,67 @@
         <h1> World's Most Moderately Difficult Game </h1>
         <p> <strong> ABOUT:</strong> </p>
         <p> This game is essentially an easier version of the famous 
-            <a href="https://www.coolmathgames.com/0-worlds-hardest-game#immersiveModal" target="_blank"> World's Hardest Game </a> 
+            <a href="https://www.coolmathgames.com/0-worlds-hardest-game#immersiveModal" target="_blank">World's Hardest Game</a> 
             that I've always struggled with beating! I made this so I can make my younger self feel avenged :)
         </p>
     </article>
 
 <script>
+
 var myGamePiece;
 var leftOb = [];
 var rightOb = [];
+
+var deaths;
+var crashCount = 0;
 var tileSize; 
 var levelMap = [];
 
 function startGame() {
     myGameArea.start();
-    console.log("Game is starting...");
-    myGamePiece = new component(30, 30, "red", 160, 120);
+    myGamePiece = new component(40, 40, "red", 160, 120); // PLAYER-CONTROLLED
+    deaths = new component("30px", "Lucida Console", "white", 1050, 45, "text"); // DEATH COUNTER (top right)
 
+
+    // OBSTACLES - 
     leftOb = [
-        new component(40, 40, "blue", 340, 150, "circle"), 
-        new component(40, 40, "blue", 340, 250, "circle"), 
-        new component(40, 40, "blue", 340, 350, "circle"),
-        new component(40, 40, "blue", 340, 450, "circle"), 
-        new component(40, 40, "blue", 340, 550, "circle")
+        new component(40, 40, "blue", 340, 200, "circle"), 
+        new component(40, 40, "blue", 340, 300, "circle"), 
+        new component(40, 40, "blue", 340, 400, "circle"),
+        new component(40, 40, "blue", 340, 500, "circle"), 
+        new component(40, 40, "blue", 340, 600, "circle")
     ];
     rightOb = [
-        new component(40, 40, "blue", 935, 200, "circle"),
-        new component(40, 40, "blue", 935, 300, "circle"),
-        new component(40, 40, "blue", 935, 400, "circle"),
-        new component(40, 40, "blue", 935, 500, "circle"),
+        new component(40, 40, "blue", 935, 250, "circle"),
+        new component(40, 40, "blue", 935, 350, "circle"),
+        new component(40, 40, "blue", 935, 450, "circle"),
+        new component(40, 40, "blue", 935, 550, "circle"),
     ]
 
     tileSize = 40;
     levelMap = [
+    [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+    [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
     [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-    [1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1],
-    [1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 1],
-    [1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 1],
-    [1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 1],
-    [1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 1],
-    [1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 1],
-    [1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 1],
-    [1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 1],
-    [1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 1],
-    [1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 1],
-    [1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 1],
-    [1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 1],
-    [1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 1],
-    [1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1],
-    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 1, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 5, 2, 2, 2, 2, 2, 1, 1],
+    [1, 1, 2, 2, 2, 2, 2, 1, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 1, 2, 2, 2, 2, 2, 1, 1],
+    [1, 1, 2, 2, 2, 2, 2, 1, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 1, 2, 2, 2, 2, 2, 1, 1],
+    [1, 1, 2, 2, 2, 2, 2, 1, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 1, 2, 2, 2, 2, 2, 1, 1],
+    [1, 1, 2, 2, 2, 2, 2, 1, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 1, 2, 2, 2, 2, 2, 1, 1],
+    [1, 1, 2, 2, 2, 2, 2, 1, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 1, 2, 2, 2, 2, 2, 1, 1],
+    [1, 1, 2, 2, 2, 2, 2, 1, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 1, 2, 2, 2, 2, 2, 1, 1],
+    [1, 1, 2, 2, 2, 2, 2, 1, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 1, 2, 2, 2, 2, 2, 1, 1],
+    [1, 1, 2, 2, 2, 2, 2, 1, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 1, 2, 2, 2, 2, 2, 1, 1],
+    [1, 1, 2, 2, 2, 2, 2, 1, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 1, 2, 2, 2, 2, 2, 1, 1],
+    [1, 1, 2, 2, 2, 2, 2, 1, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 1, 2, 2, 2, 2, 2, 1, 1],
+    [1, 1, 2, 2, 2, 2, 2, 1, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 1, 2, 2, 2, 2, 2, 1, 1],
+    [1, 1, 2, 2, 2, 2, 2, 1, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 1, 2, 2, 2, 2, 2, 1, 1],
+    [1, 1, 2, 2, 2, 2, 2, 5, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 1, 1],
     [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
 ];
     
-    leftOb.forEach(obj => obj.speedX = 7);
-    rightOb.forEach(obj => obj.speedX = -7);
+    leftOb.forEach(obj => obj.speedX = 8);
+    rightOb.forEach(obj => obj.speedX = -8);
 
     drawMap();
 }
@@ -93,11 +105,12 @@ var myGameArea = {
         this.context = this.canvas.getContext("2d");    
         document.body.insertBefore(this.canvas, document.body.childNodes[0]);
 
-        this.interval = setInterval(updateGameArea, 20); // 'redraw' game map every 20 ms
+        this.interval = setInterval(updateGameArea, 15); // 'redraw' game map every 20 ms
         this.frameNo = 0;  
         
+        // MOVEMENTS --------------------------------------------------------
         window.addEventListener('keydown', function (e) {  // DIAGONAL SW/SE
-            //e.preventDefault();
+            //e.preventDefault(); // prevents scroll bar with arrow keys
             myGameArea.keys = (myGameArea.keys || []);
             myGameArea.keys[e.keyCode] = (e.type == "keydown");
         })
@@ -110,19 +123,72 @@ var myGameArea = {
     },
     stop : function() {
         clearInterval(this.interval);
-        console.log("Game Over!");
         startGame();
     }
 }
 
-function drawMap() {  // FIX ME: ADD WALL BORDER + INNER COLOR
+function drawMap() { 
     let ctx = myGameArea.context;
 
     for (let row = 0; row < levelMap.length; row++) {
         for (let col = 0; col < levelMap[row].length; col++) {
-            if (levelMap[row][col] === 1) {
-                ctx.fillStyle = "gray"; // Walls
-                ctx.fillRect(col * tileSize, row * tileSize, tileSize, tileSize);
+            let x = col * tileSize;
+            let y = row * tileSize;
+
+            if (levelMap[row][col] === 1) { // outside bounds
+                ctx.fillStyle = "gray"; 
+                ctx.fillRect(x, y, tileSize, tileSize);
+            }
+            if (levelMap[row][col] === 2) {
+                ctx.fillStyle = "rgba(144, 238, 144, 0.8)"; // safe zone
+                ctx.fillRect(x, y, tileSize, tileSize);
+            }
+            if (levelMap[row][col] === 3) {  // top border / UI controls
+                ctx.fillStyle = "black";
+                ctx.fillRect(x, y, tileSize, tileSize);
+            }
+            if (levelMap[row][col] === 5) { // for checkerboard appearance
+                ctx.fillStyle = "rgba(200, 200, 200, 0.8)";
+                ctx.fillRect(x, y, tileSize, tileSize);
+            }
+        }
+    }
+    // DRAW BORDERS AFTER ALL TILES ARE FILLED ---
+    for (let row = 0; row < levelMap.length; row++) {
+        for (let col = 0; col < levelMap[row].length; col++) {
+            if (levelMap[row][col] === 1) { // Only draw border aorund gray walls
+                let x = col * tileSize;
+                let y = row * tileSize;
+
+                // REVISED WITH CHAT-GPT: check adjacent tiles and draw borders only along gray walls
+                let left = col > 0 ? levelMap[row][col - 1] : null;
+                let right = col < levelMap[row].length - 1 ? levelMap[row][col + 1] : null;
+                let top = row > 0 ? levelMap[row - 1][col] : null;
+                let bottom = row < levelMap.length - 1 ? levelMap[row + 1][col] : null;
+
+                ctx.strokeStyle = "black";
+                ctx.lineWidth = 2;
+
+                ctx.beginPath();
+                
+                if (left !== 1) { // left border
+                    ctx.moveTo(x, y);
+                    ctx.lineTo(x, y + tileSize);
+                }
+                if (right !== 1) { // right border
+                    ctx.moveTo(x + tileSize, y);
+                    ctx.lineTo(x + tileSize, y + tileSize);
+                }
+                if (top !== 1) { // top border
+                    ctx.moveTo(x, y);
+                    ctx.lineTo(x + tileSize, y);
+                }
+                if (bottom !== 1) { // bottom border
+                    ctx.moveTo(x, y + tileSize);
+                    ctx.lineTo(x + tileSize, y + tileSize);
+                }
+
+                ctx.stroke(); 
             }
         }
     }
@@ -138,46 +204,57 @@ function component(width, height, color, x, y, type = "rectangle") {
     this.update = function() {
         let ctx = myGameArea.context;
         ctx.fillStyle = color;
+
         if (this.type == "circle") {
-            //this.speedX = speedX || 0;
-            //this.speedY = speedY || 0;
             ctx.beginPath();
-            ctx.arc(this.x, this.y, this.width / 2, 0, 2 * Math.PI); // width is used as the diameter
+            ctx.arc(this.x, this.y, this.width / 2, 0, 2 * Math.PI); // width as diameter
             ctx.fill();
         }
+        else if (this.type == "text") {
+            ctx.font = this.width + " " + this.height;
+            ctx.fillStyle = color;
+            ctx.fillText(this.text, this.x, this.y);
+        }
         else {
-            ctx.fillRect(this.x, this.y, this.width, this.height);
+            ctx.fillRect(this.x, this.y, this.width, this.height); // for PC 
         }
     }
-    this.crashWith = function(otherobj) {
-        var myleft = this.x;
-        var myright = this.x + (this.width);
-        var mytop = this.y;
-        var mybottom = this.y + (this.height);
-        var otherleft = otherobj.x;
-        var otherright = otherobj.x + (otherobj.width);
-        var othertop = otherobj.y;
-        var otherbottom = otherobj.y + (otherobj.height);
-        var crash = true;
+    // CHECK GAMEPIECE COLLISION WITH OBSTACLES (rectangle on circle)
+    this.crashWith = function(otherobj) { 
+        let circleRadius = otherobj.width / 2; 
+        let circleX = otherobj.x;
+        let circleY = otherobj.y;
 
-        if ((mybottom < othertop) || (mytop > otherbottom) || (myright < otherleft) || (myleft > otherright)) {
-            crash = false;
-        }
-        return crash;
+        let rectX = this.x;
+        let rectY = this.y;
+        let rectWidth = this.width;
+        let rectHeight = this.height;
+
+        // Following lines revised with ChatGPT...
+        // find closest point on the rectangle to the circle
+        let closestX = Math.max(rectX, Math.min(circleX, rectX + rectWidth));
+        let closestY = Math.max(rectY, Math.min(circleY, rectY + rectHeight));
+
+        // distance from closest point to the circle's center
+        let dx = circleX - closestX;
+        let dy = circleY - closestY;
+        let distance = Math.sqrt(dx * dx + dy * dy);
+
+        return distance < circleRadius;
     }
 
     this.newPos = function() {
         let newX = this.x + this.speedX;
         let newY = this.y + this.speedY;
     
-        let canMoveX = !checkCollision(newX, this.y);  // Check horizontal collision
-        let canMoveY = !checkCollision(this.x, newY);  // Check vertical collision
+        let canMoveX = !checkCollision(newX, this.y);  // check x-axis collision
+        let canMoveY = !checkCollision(this.x, newY);  // check y-axis collision
 
-        if (canMoveX) this.x = newX; // Move horizontally if possible
-        if (canMoveY) this.y = newY; // Move vertically if possible
+        if (canMoveX) this.x = newX; // move horizontally if able
+        if (canMoveY) this.y = newY; // vertically if able
     }; 
     
-    this.moveObstacle = function() { // Reverse direction if hitting a wall
+    this.moveObstacle = function() { // reverse direction of obstacle if hitting a wall
         let newX = this.x + this.speedX;
         let newY = this.y + this.speedY;
 
@@ -189,7 +266,7 @@ function component(width, height, color, x, y, type = "rectangle") {
     };
 }
 
-// Check for Wall Collision (returns true if moving into a wall)
+// RETURNS TRUE IF COMPONENT HITS WALL
 function checkCollision(newX, newY, radius = null) {
     let left, right, top, bottom;
 
@@ -207,17 +284,23 @@ function checkCollision(newX, newY, radius = null) {
     }
 
     return (
-        levelMap[top][left] === 1 || // Top-left corner
-        levelMap[top][right] === 1 || // Top-right corner
-        levelMap[bottom][left] === 1 || // Bottom-left corner
-        levelMap[bottom][right] === 1 // Bottom-right corner
+        levelMap[top][left] === 1 || // top-left corner
+        levelMap[top][right] === 1 || // top-right corner
+        levelMap[bottom][left] === 1 || // bottom-left corner
+        levelMap[bottom][right] === 1 // bottom-right corner
     );
 }
 
 function updateGameArea() {
-    console.log("Updating game area...");
-    for (let i = 0; i < leftOb.length; i++) {
+    for (let i = 0; i < leftOb.length; i++) {   // check all collisions 
         if (myGamePiece.crashWith(leftOb[i])) {
+            crashCount++;
+            myGameArea.stop();
+        } 
+    }
+    for (let i = 0; i < rightOb.length; i++) {  // check all collisions
+        if (myGamePiece.crashWith(rightOb[i])) {
+            crashCount++;
             myGameArea.stop();
         } 
     }
@@ -234,6 +317,9 @@ function updateGameArea() {
       
     myGamePiece.newPos();    
     myGamePiece.update();
+    
+    deaths.text = "Deaths: " + crashCount;
+    deaths.update();
 
     for (let i = 0; i < leftOb.length; i++) {
         leftOb[i].moveObstacle();
