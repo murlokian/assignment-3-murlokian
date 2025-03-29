@@ -26,7 +26,7 @@
     </nav>
 </header>
 
-<body onload="startGame()">
+<body onload="startScreen()">
     <article>
         <h1> World's Most Moderately Difficult Game </h1>
         <p> <strong> ABOUT:</strong> </p>
@@ -37,21 +37,106 @@
     </article>
 
 <script>
+function startScreen() {
+    loadScr.start();
+    //console.log("Load successful!");
+}
 
+// Create the start screen canvas
+var loadScr = {
+    canvas: document.createElement("canvas"),
+    context: null,
+
+    start: function () {
+        this.canvas.width = 1280;
+        this.canvas.height = 720;
+        this.context = this.canvas.getContext("2d");
+        document.body.insertBefore(this.canvas, document.body.childNodes[0]);
+
+        this.draw();
+        this.canvas.addEventListener("click", this.handleClick.bind(this));
+    },
+
+    draw: function () {
+        let ctx = this.context;
+        ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        
+        /* FIX ME [later]
+        let gifImage = new Image();
+        gifImage.src = 'ASSETS/stars-bg-loop.gif'; 
+        ctx.drawImage(gifImage, 0, 0, this.canvas.width, this.canvas.height);
+        */
+
+        const bg=ctx.createLinearGradient(0, 0, 0, 720);
+        bg.addColorStop(0, "white");
+        bg.addColorStop(1, "rgba(0, 0, 255, 0.8)");
+
+        // fill gradient
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, 1280, 720);
+
+        // title
+        ctx.fillStyle = "white";
+        ctx.font = "bold 45px Lucida Console";
+        ctx.textAlign = "center";
+        ctx.fillText("World's Most Moderately Difficult Game", this.canvas.width / 2, 200);
+        ctx.strokeStyle = "black";
+        ctx.lineWidth = 2;  // Thickness of outline
+        ctx.strokeText("World's Most Moderately Difficult Game", this.canvas.width / 2, 200);
+
+        // start button
+        ctx.fillStyle = "blue";
+        ctx.fillRect(this.canvas.width / 2 - 75, 300, 150, 50);
+
+        // start text
+        ctx.fillStyle = "white";
+        ctx.font = "20px Lucida Console";
+        ctx.fillText("Start", this.canvas.width / 2, 330);
+
+        // level select (tbd)
+        ctx.fillStyle = "white";
+        ctx.font = "20px Lucida Console";
+        ctx.fillText("Select Level", this.canvas.width / 2, 400);
+
+        ctx.fillStyle = "white";
+        ctx.font = "20px Lucida Console";
+        ctx.fillText("(Coming Soon!)", this.canvas.width / 2, 420);
+    },
+
+    handleClick: function (event) {
+        let rect = this.canvas.getBoundingClientRect();
+        let mouseX = event.clientX - rect.left;
+        let mouseY = event.clientY - rect.top;
+
+        // Check if the "Start" button is clicked
+        if (mouseX >= this.canvas.width / 2 - 75 && mouseX <= this.canvas.width / 2 + 75 &&
+            mouseY >= 300 && mouseY <= 350) {
+            //console.log("Start button clicked!");
+            
+            this.remove();  // remove start screen before starting game level
+            startGame();
+        }
+    },
+
+    remove: function () {
+        document.body.removeChild(this.canvas);
+    }
+};
 var myGamePiece;
-var leftOb = [];
-var rightOb = [];
+var leftOb = []; var rightOb = [];
 
 var deaths;
 var crashCount = 0;
+
 var tileSize; 
 var levelMap = [];
+var lvlComplete = false;
 
 function startGame() {
     myGameArea.start();
-    myGamePiece = new component(40, 40, "red", 160, 120); // PLAYER-CONTROLLED
+    myGamePiece = new component(35, 35, "red", 160, 120); // PLAYER-CONTROLLED
     deaths = new component("30px", "Lucida Console", "white", 1050, 45, "text"); // DEATH COUNTER (top right)
-
+    //home = new component("30px", "Lucida Console", "white", 10, 45, "text")
 
     // OBSTACLES - 
     leftOb = [
@@ -89,7 +174,7 @@ function startGame() {
     [1, 1, 2, 2, 2, 2, 2, 5, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 1, 1],
     [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
 ];
-    
+    // OBSTACLE MOVEMENT
     leftOb.forEach(obj => obj.speedX = 8);
     rightOb.forEach(obj => obj.speedX = -8);
 
@@ -98,6 +183,7 @@ function startGame() {
 
 var myGameArea = {
     canvas : document.createElement("canvas"),
+
     start : function() {
         // TOTAL GAME AREA
         this.canvas.width = 1280;
@@ -194,6 +280,7 @@ function drawMap() {
     }
 }
 
+
 function component(width, height, color, x, y, type = "rectangle") {
     this.gamearea = myGameArea;
     this.width = width; this.height = height;
@@ -264,6 +351,7 @@ function component(width, height, color, x, y, type = "rectangle") {
             this.x = newX;
         }
     };
+
 }
 
 // RETURNS TRUE IF COMPONENT HITS WALL
@@ -307,6 +395,11 @@ function updateGameArea() {
     myGameArea.clear();
     drawMap();
 
+    if (myGamePiece.x >= 1000 && myGamePiece.y >= 200 && !gameCompleted) {
+        gratsScreen();
+        return;
+    }
+
     myGamePiece.speedX = 0;
     myGamePiece.speedY = 0;  
     // SUPPORTS ARROW KEYS & WASD
@@ -314,12 +407,12 @@ function updateGameArea() {
     if ((myGameArea.keys && myGameArea.keys[39]) || myGameArea.keys && myGameArea.keys[68]) {myGamePiece.speedX = 5; } // right
     if ((myGameArea.keys && myGameArea.keys[38]) || myGameArea.keys && myGameArea.keys[87]) {myGamePiece.speedY = -5; } // down
     if ((myGameArea.keys && myGameArea.keys[40]) || myGameArea.keys && myGameArea.keys[83]) {myGamePiece.speedY = 5; } // up
-      
+
     myGamePiece.newPos();    
     myGamePiece.update();
     
     deaths.text = "Deaths: " + crashCount;
-    deaths.update();
+    deaths.update();    
 
     for (let i = 0; i < leftOb.length; i++) {
         leftOb[i].moveObstacle();
@@ -330,6 +423,28 @@ function updateGameArea() {
         rightOb[i].update();
     }
 }
+/*function gratsScreen() {
+        let ctx = myGameArea.context;
+        ctx.clearRect(0, 0, myGameArea.canvas.width, myGameArea.canvas.height);
+
+        // Background
+        ctx.fillStyle = "rgba(0, 255, 0, 0.5)";
+        ctx.fillRect(0, 0, myGameArea.canvas.width, myGameArea.canvas.height);
+
+        // Text
+        ctx.fillStyle = "white";
+        ctx.font = "40px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText("Congratulations! You Win!", myGameArea.canvas.width / 2, myGameArea.canvas.height / 2);
+        ctx.font = "20px Arial";
+        ctx.fillText("Click anywhere to restart.", myGameArea.canvas.width / 2, myGameArea.canvas.height / 2 + 50);
+
+        // add click listener to restart the game
+        myGameArea.canvas.addEventListener("click", function restartGame() {
+            myGameArea.remove();
+            startGame();
+        });
+    }*/
 </script>
 </body>
 
